@@ -1,76 +1,156 @@
-# Take home assignment
+# Auto Parts Inventory Management System
 
-## Auto Parts Inventory & Ordering System
+A full-stack application for managing auto parts inventory with Next.js 15 and Express.js.
 
-### Goal
+## Features
 
-Build a mini full-stack application for managing and browsing auto parts.
-It should have:
-- A public product listing (SSR + SSG + CSR mix)
-- A simple backend API with authentication and CRUD
-- MySQL as the database
-- Next.js (frontend) and Express.js (backend) communication via REST API
+- 🔐 **Authentication**: JWT-based auth with NextAuth
+- 📊 **Dashboard**: Real-time analytics and CRUD operations
+- 🔍 **Search & Filter**: Dynamic search and category filtering
+- 📱 **Responsive Design**: Mobile-friendly UI with Tailwind CSS
+- ⚡ **Performance**: SSR, SSG, and CSR rendering strategies
+- 🐳 **Docker**: Fully containerized for easy deployment
 
-#### Frontend (Next.js)
+## Tech Stack
 
-Use Next.js (React + TypeScript optional) and demonstrate:
-- SSR (Server-Side Rendering) – e.g., the homepage or product list should be rendered on the server.
-- SSG (Static Site Generation) – e.g., individual product detail pages should be pre-generated at build time.
-- CSR (Client-Side Rendering) – e.g., user dashboard or order creation handled dynamically on the client side.
+### Backend
+- Node.js + Express.js
+- TypeScript
+- MySQL + Prisma ORM
+- Passport.js + JWT
+- Zod validation
+- Jest testing
 
-##### Pages to Include:
+### Frontend
+- Next.js 15
+- TypeScript
+- NextAuth
+- React Hook Form + Zod
+- Tailwind CSS
+- Axios
 
-- / → SSR page showing list of all parts (from backend API)
-- /parts/[id] → SSG page showing product details
-- /dashboard → CSR page (only for logged-in users) showing ability to:
-  - Add, edit, or delete parts
-  - View basic analytics (e.g., total parts, categories count)
- 
-##### Features:
+## Quick Start with Docker
 
-- Responsive design
-- Basic search/filter (client-side)
-- Form validation (React Hook Form, Zod, or similar)
-- API integration via fetch or Axios
-- Authentication via JWT (login, logout, protected routes)
+### Prerequisites
+- Docker Desktop installed
+- Docker Compose installed
 
-#### Backend (Express.js)
+### Run the Application
 
-Use Express.js with MySQL (via Sequelize, Prisma, or Knex).
-Endpoints to Include:
+1. **Clone the repository**
+```bash
+   git clone <your-repo-url>
+   cd <project-folder>
+```
 
-| Method   | Endpoint             | Description                        |
-| -------- | -------------------- | ---------------------------------- |
-| `POST`   | `/api/auth/register` | Register new user                  |
-| `POST`   | `/api/auth/login`    | Login and return JWT               |
-| `GET`    | `/api/parts`         | Get list of all parts              |
-| `GET`    | `/api/parts/:id`     | Get single part details            |
-| `POST`   | `/api/parts`         | Add a new part (auth required)     |
-| `PUT`    | `/api/parts/:id`     | Edit existing part (auth required) |
-| `DELETE` | `/api/parts/:id`     | Delete a part (auth required)      |
+2. **Start all services**
+```bash
+   mkdir mysql_docker_data
+   docker-compose up --build
+```
+
+This will:
+- Start MySQL database
+- Run database migrations
+- Seed initial data
+- Start backend API on port 5000
+- Start frontend on port 3000
+
+3. **Access the application**
+    - Frontend: http://localhost:3000
+    - Backend API: http://localhost:5000/api
+    - MySQL: localhost:3307
+
+4. **Default credentials**
+    - Email: `test@example.com`
+    - Password: `test`
 
 
-##### Tables:
+## Development Setup
 
-users
+### Backend
+```bash
+cd backend
+npm install
+# Update .env with your database credentials
+npm run prisma:migrate
+npm run prisma:seed
+npm run dev
+```
 
-| id | name | email | password_hash | created_at |
+### Frontend
+```bash
+cd frontend
+npm install
+# Update .env.local
+npm run dev
+```
 
-parts
+## API Endpoints
 
-| id | name | brand | price | stock | category | created_at |
+### Authentication
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login user
 
-Requirements:
+### Parts (Public)
+- `GET /api/parts` - Get all parts (with pagination, search, filter)
+- `GET /api/parts/:id` - Get single part
+- `GET /api/parts/categories` - Get all categories
 
-- JWT authentication middleware
-- Proper validation (e.g., Joi, Yup, Zod)
-- Error handling (e.g., 400/401/500 responses)
-- Use .env for sensitive data (DB credentials, JWT secret)
-- Database migrations or schema setup script
+### Parts (Protected)
+- `POST /api/parts` - Create new part
+- `PUT /api/parts/:id` - Update part
+- `DELETE /api/parts/:id` - Delete part
+- `GET /api/parts/analytics/overview` - Get analytics
 
-For extra credit:
+## Project Structure
+```
+.
+├── backend/         # Express.js Backend
+│   ├── src/
+│   │   ├── controllers/       # Request handlers
+│   │   ├── services/          # Business logic
+│   │   ├── repositories/      # Data access layer
+│   │   ├── middleware/        # Custom middleware
+│   │   ├── routes/            # API routes
+│   │   └── types/             # TypeScript types
+│   ├── prisma/
+│   │   ├── schema.prisma      # Database schema
+│   │   └── seed.ts            # Seed data
+│   └── Dockerfile
+│
+├── frontend/        # Next.js Frontend
+│   ├── src/
+│   │   ├── app/               # Next.js pages
+│   │   ├── components/        # React components
+│   │   ├── lib/               # Utilities & API client
+│   │   ├── hooks/             # Custom React hooks
+│   │   └── types/             # TypeScript types
+│   └── Dockerfile
+│
+└── docker-compose.yml          # Docker orchestration
+```
 
-- Implement a search API (with pagination and filtering).
-- Add image upload (e.g., Cloudinary or local storage).
-- Add Dockerfile for both frontend and backend.
-- Implement incremental static regeneration (ISR) for Next.js.
+## Rendering Strategies
+
+- **SSR (Server-Side Rendering)**: Homepage (`/`) - Fetches parts on every request
+- **SSG (Static Site Generation)**: Part details (`/parts/[id]`) - Pre-generated at build time
+- **CSR (Client-Side Rendering)**: Dashboard (`/dashboard`) - Dynamic client-side data fetching
+
+## Testing
+
+### Backend Tests
+```bash
+cd backend
+npm test
+```
+
+## Production Deployment
+
+1. Update environment variables for production
+2. Use strong secrets for JWT and NextAuth
+3. Configure proper CORS settings
+4. Set up SSL/TLS certificates
+5. Use a reverse proxy (Nginx)
+6. Enable rate limiting
+7. Set up monitoring and logging
